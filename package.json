@@ -1,0 +1,36 @@
+{
+  "name": "careslot-api",
+  "version": "1.0.0",
+  "description": "CareSlot clinic appointment API - Node.js/Express + MongoDB (COSC 412 project)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "setup:db-users": "node db/setup-users.js",
+    "seed": "node db/seed.js",
+    "test:crud": "node tests/crud.test.js",
+    "test:rbac": "node tests/rbac.test.js",
+    "test:concurrency": "node tests/concurrency.test.js",
+    "test:security": "node tests/security.test.js",
+    "test:db-privileges": "node tests/db-privileges.test.js",
+    "test:all": "npm run test:crud && npm run test:rbac && npm run test:concurrency && npm run test:security && npm run test:db-privileges && npm run test:failover && npm run test:recovery",
+    "backup": "bash scripts/backup.sh",
+    "restore": "bash scripts/restore.sh",
+    "test:failover": "node tests/failover.test.js",
+    "test:recovery": "bash tests/recovery-demo.sh"
+  },
+  "author": "Renad Ibrahim, Talal AlHamer",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.4",
+    "helmet": "^8.3.0",
+    "joi": "^18.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.9.0"
+  }
+}
