@@ -44,6 +44,18 @@ npm packages (installed automatically by `npm install`, exact versions are locke
 
 ---
 
+## Quick start on macOS / Linux (one command)
+
+If Node.js, MongoDB 8.0, mongosh and the Database Tools are installed (step 1), this script creates a local replica set, writes `.env` with random passwords, sets up encryption, users and seed data, and runs every test:
+
+```bash
+bash scripts/mac-setup-and-test.sh          # results are saved in test-results/ (summary in test-results/SUMMARY.txt)
+npm start                                   # then open http://localhost:3000
+bash scripts/mac-setup-and-test.sh stop     # stop the API and the replica set
+```
+
+On a Mac with Homebrew, the tools can be installed with `brew install node@22` and `brew tap mongodb/brew && brew install mongodb-community@8.0 mongosh mongodb-database-tools`. The steps below do the same setup by hand (and are needed on Windows).
+
 ## 2. Install the project
 
 ```bash
