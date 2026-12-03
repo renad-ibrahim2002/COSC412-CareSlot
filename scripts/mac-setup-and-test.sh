@@ -54,6 +54,14 @@ if ((${#missing[@]})); then
 fi
 echo "node $(node -v) | $(mongod --version | head -1) | mongosh $(mongosh --version) | $(mongodump --version | head -1)"
 
+# macOS lets a process open only 256 files by default. MongoDB keeps one file per collection and
+# index, and every test re-seeds the database, so it needs a much higher limit (it recommends 64000).
+ulimit -n 64000 2>/dev/null || ulimit -n 10240 2>/dev/null || true
+if (( $(ulimit -n) < 4096 )); then
+  die "the open-file limit is only $(ulimit -n). Run:  ulimit -n 10240  and then this script again."
+fi
+echo "open-file limit for MongoDB: $(ulimit -n)"
+
 # ---------------------------------------------------------------- 2. replica set
 start_members() { # $1 = extra args (e.g. --keyFile ...)
   for i in 1 2 3; do
@@ -88,6 +96,13 @@ if [[ ! -f "$RS/admin-password" ]]; then
   sleep 3
 fi
 ADMIN_PW="$(admin_pwd)"
+# members started earlier with the macOS default limit of 256 open files must be restarted
+for p in "${PORTS[@]}"; do
+  pid="$(pgrep -f "mongod --replSet rs0 --port $p" | head -1)"
+  if [[ -n "$pid" ]] && command -v launchctl >/dev/null; then
+    say "Restarting the running replica set so it gets the higher open-file limit"; stop_db; break
+  fi
+done
 say "Starting the replica set with authentication"
 start_members "--keyFile $RS/keyfile"
 wait_primary "-u clinicAdmin -p $ADMIN_PW --authenticationDatabase admin"

@@ -40,7 +40,12 @@ async function login(email, password = PASSWORD) {
 }
 
 function reseed() {
-  execFileSync('node', [path.join(__dirname, '..', 'db', 'seed.js')], { stdio: 'ignore' });
+  try {
+    execFileSync('node', [path.join(__dirname, '..', 'db', 'seed.js')], { stdio: ['ignore', 'ignore', 'pipe'] });
+  } catch (e) {
+    // show the real reason instead of a bare "Command failed"
+    throw new Error(`Re-seeding the database failed:\n${String(e.stderr || e.message).trim()}`);
+  }
 }
 
 async function adminDb(fn) {
