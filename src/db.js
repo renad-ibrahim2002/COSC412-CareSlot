@@ -1,5 +1,6 @@
 // MongoDB connection (single shared client for the whole API).
 const { MongoClient } = require('mongodb');
+const fieldEncryption = require('./utils/fieldEncryption');
 
 let client;
 let db;
@@ -20,6 +21,9 @@ async function connect() {
   await client.connect();
   db = client.db(process.env.DB_NAME || 'careslot');
   await db.command({ ping: 1 });
+  // Client-Side Field Level Encryption for visitNotes.diagnosis (fails fast if the key is missing)
+  fieldEncryption.init(client);
+  await fieldEncryption.assertDataKeyExists();
   return db;
 }
 

@@ -6,13 +6,15 @@
   "scripts": {
     "start": "node src/server.js",
     "setup:db-users": "node db/setup-users.js",
+    "setup:encryption": "node db/setup-encryption.js",
     "seed": "node db/seed.js",
     "test:crud": "node tests/crud.test.js",
     "test:rbac": "node tests/rbac.test.js",
     "test:concurrency": "node tests/concurrency.test.js",
     "test:security": "node tests/security.test.js",
     "test:db-privileges": "node tests/db-privileges.test.js",
-    "test:all": "npm run test:crud && npm run test:rbac && npm run test:concurrency && npm run test:security && npm run test:db-privileges && npm run test:failover && npm run test:recovery",
+    "test:encryption": "node tests/encryption.test.js",
+    "test:all": "npm run test:crud && npm run test:rbac && npm run test:concurrency && npm run test:security && npm run test:db-privileges && npm run test:encryption && npm run test:failover && npm run test:recovery",
     "backup": "bash scripts/backup.sh",
     "restore": "bash scripts/restore.sh",
     "test:failover": "node tests/failover.test.js",
@@ -31,6 +33,7 @@
     "helmet": "^8.3.0",
     "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
-    "mongodb": "^7.9.0"
+    "mongodb": "^7.9.0",
+    "mongodb-client-encryption": "^7.2.2"
   }
 }

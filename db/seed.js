@@ -8,6 +8,8 @@
 require('dotenv').config({ quiet: true });
 const { MongoClient, ObjectId } = require('mongodb');
 const bcrypt = require('bcryptjs');
+const { ensureEncryption } = require('./setup-encryption');
+const fe = require('../src/utils/fieldEncryption');
 
 const DB = process.env.DB_NAME || 'careslot';
 const SEED_PASSWORD = 'CareSlot2026!'; // demo accounts only
@@ -56,7 +58,8 @@ const validators = {
       patientId: { bsonType: 'objectId' }, doctorId: { bsonType: 'objectId' }, slotId: { bsonType: 'objectId' }, start: { bsonType: 'date' },
       status: { enum: APPT_STATUS }, reason: { bsonType: 'string', maxLength: 300 },
       snapshot: { bsonType: 'object', required: ['patientName', 'doctorName', 'specialty'] },
-      visitNotes: { bsonType: 'object', required: ['diagnosis'], properties: { diagnosis: { bsonType: 'string' }, notes: { bsonType: 'string' } } },
+      // diagnosis must be CSFLE ciphertext (BSON Binary subtype 6): a plaintext diagnosis is rejected by the database itself
+      visitNotes: { bsonType: 'object', required: ['diagnosis'], properties: { diagnosis: { bsonType: 'binData' }, notes: { bsonType: 'string' } } },
       createdBy: { bsonType: 'objectId' }, updatedAt: { bsonType: 'date' },
     } } },
   prescriptions: { $jsonSchema: {
@@ -109,6 +112,9 @@ const day = (offset, hh, mm = 0) => { const n = new Date(); return new Date(Date
 (async () => {
   const client = new MongoClient(process.env.MONGODB_ADMIN_URI);
   await client.connect();
+  // Encryption key vault + data key (kept across re-seeds: the key vault is in its own database)
+  await ensureEncryption(client);
+  fe.init(client);
   const db = client.db(DB);
 
   // 1. Collections + validators (validationAction "error": invalid documents are rejected)
@@ -160,7 +166,7 @@ const day = (offset, hh, mm = 0) => { const n = new Date(); return new Date(Date
     { d: 8, k: 0, status: 'no-show' }, { d: 9, k: 0, status: 'cancelled' },
     { d: 0, k: 2, status: 'booked' }, { d: 1, k: 2, status: 'booked' },
   ];
-  const appts = plan.map(({ d, k, status }, i) => {
+  const appts = await Promise.all(plan.map(async ({ d, k, status }, i) => {
     const slot = slotOf(d, k);
     if (status !== 'cancelled') slot.status = 'booked';
     slot.version = status === 'cancelled' ? 2 : 1;
@@ -171,9 +177,9 @@ const day = (offset, hh, mm = 0) => { const n = new Date(); return new Date(Date
       snapshot: { patientName: PATIENTS[i][0], doctorName: doctors[d].name, specialty: doctors[d].specialty },
       createdBy: i % 2 ? receptionists[0]._id : patientUsers[i]._id, createdAt: day(-10, 6), updatedAt: day(-7, 10),
     };
-    if (status === 'completed') a.visitNotes = { diagnosis: DIAG[i], notes: 'Advised rest and fluids; review if symptoms persist.' };
+    if (status === 'completed') a.visitNotes = { diagnosis: await fe.encryptDiagnosis(DIAG[i]), notes: 'Advised rest and fluids; review if symptoms persist.' };
     return a;
-  });
+  }));
   await db.collection('slots').insertMany(slots);
   await db.collection('appointments').insertMany(appts);
 

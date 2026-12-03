@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareSlot - Clinic Appointments (demo)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Care<span>Slot</span></div>
+    <div id="who" class="who hidden">
+      <span id="whoName"></span>
+      <span id="whoRole" class="role-badge"></span>
+      <button id="logoutBtn" class="btn btn-ghost">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login -->
+    <section id="loginView" class="card narrow">
+      <h1>Sign in</h1>
+      <p class="muted">Demo interface for the CareSlot API. Every action below is a real API call, so the same
+        authentication, RBAC, validation, transactions and encryption apply as in the tests.</p>
+      <form id="loginForm" autocomplete="on">
+        <label>Email <input id="email" type="email" required autocomplete="username"></label>
+        <label>Password <input id="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+      <div class="demo-accounts">
+        <p class="muted small">Demo accounts (password <code>CareSlot2026!</code>):</p>
+        <div class="chips">
+          <button class="chip" data-email="sara.al.hashimi@careslot.bh">Patient</button>
+          <button class="chip" data-email="fatema.receptionist@careslot.bh">Receptionist</button>
+          <button class="chip" data-email="dr.noor.abdulla@careslot.bh">Doctor</button>
+          <button class="chip" data-email="clinic.admin@careslot.bh">Admin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Patient -->
+    <section id="patientView" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Book an appointment</h2>
+          <form id="searchForm" class="row">
+            <input id="searchQ" placeholder="Search doctor or specialty, e.g. dermatology">
+            <button class="btn" type="submit">Search</button>
+          </form>
+          <div id="doctorList" class="list"></div>
+          <div id="slotPanel" class="hidden">
+            <h3 id="slotTitle"></h3>
+            <label>Reason for visit <input id="reason" maxlength="300" placeholder="e.g. Skin rash"></label>
+            <div id="slotList" class="slots"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>My appointments</h2>
+          <div id="myAppts" class="list"></div>
+          <h2>My prescriptions</h2>
+          <div id="myRx" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Receptionist -->
+    <section id="receptionView" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Appointments</h2>
+          <div class="row">
+            <label class="inline">Date <input id="recDate" type="date"></label>
+            <button id="recAll" class="btn btn-ghost" type="button">Show all</button>
+          </div>
+          <p class="muted small">Receptionists manage bookings only. Diagnoses are removed by the database projection
+            and never reach this screen.</p>
+          <div id="recAppts" class="list"></div>
+        </div>
+        <div class="card">
+          <h2>Book for a patient</h2>
+          <form id="patientSearch" class="row">
+            <input id="patientQ" placeholder="Patient name, e.g. Sara">
+            <button class="btn" type="submit">Find</button>
+          </form>
+          <div id="patientList" class="list"></div>
+          <div id="recBook" class="hidden">
+            <h3 id="recBookTitle"></h3>
+            <form id="recDocSearch" class="row">
+              <input id="recDocQ" placeholder="Doctor or specialty">
+              <button class="btn" type="submit">Search</button>
+            </form>
+            <div id="recDoctorList" class="list"></div>
+            <div id="recSlotPanel" class="hidden">
+              <label>Reason for visit <input id="recReason" maxlength="300" placeholder="e.g. Phone booking"></label>
+              <div id="recSlotList" class="slots"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doctor -->
+    <section id="doctorView" class="hidden">
+      <div class="card">
+        <h2>My schedule</h2>
+        <div class="row">
+          <label class="inline">Date <input id="docDate" type="date"></label>
+          <button id="docAll" class="btn btn-ghost" type="button">Show all</button>
+        </div>
+        <div id="docAppts" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section id="adminView" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Monthly report</h2>
+          <div class="row">
+            <label class="inline">Month <input id="repMonth" type="month"></label>
+            <button id="repBtn" class="btn" type="button">Run report</button>
+          </div>
+          <p class="muted small">One aggregation pipeline ($facet). No medical fields are read.</p>
+          <div id="report"></div>
+        </div>
+        <div class="card">
+          <h2>Audit log</h2>
+          <div class="row">
+            <select id="auditAction">
+              <option value="">All actions</option>
+              <option>LOGIN</option><option>LOGIN_FAILED</option><option>BOOK</option><option>RESCHEDULE</option>
+              <option>CANCEL</option><option>CHECK_IN</option><option>COMPLETE</option><option>ACCESS_DENIED</option>
+            </select>
+            <button id="auditBtn" class="btn" type="button">Load</button>
+          </div>
+          <div id="audit" class="list"></div>
+          <h2>Staff and accounts</h2>
+          <div id="users" class="list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

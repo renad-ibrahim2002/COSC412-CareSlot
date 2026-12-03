@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -13,6 +14,9 @@ app.use(helmet());                            // security headers (HSTS, no-snif
 app.use(express.json({ limit: '20kb' }));     // small bodies only
 app.use(rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));
 app.use(rejectMongoOperators);                // NoSQL-injection guard on body/query/params
+
+// Demo interface (public/): static HTML/CSS/JS that only talks to the API below.
+app.use(express.static(path.join(__dirname, '..', 'public'), { index: 'index.html' }));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', require('./routes/auth'));

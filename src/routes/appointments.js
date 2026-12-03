@@ -6,6 +6,7 @@ const { authorize, APPOINTMENT_PROJECTION } = require('../middleware/rbac');
 const { validate, schemas } = require('../middleware/validate');
 const { bookAppointment, rescheduleAppointment, cancelAppointment } = require('../services/booking');
 const { audit } = require('../utils/audit');
+const { encryptDiagnosis, decryptVisitNotes } = require('../utils/fieldEncryption');
 const { badRequest, notFound } = require('../utils/httpError');
 
 const router = express.Router();
@@ -45,7 +46,7 @@ router.get('/', authorize('admin', 'doctor', 'receptionist', 'patient'),
     const rows = await getDb().collection('appointments')
       .find(filter, { projection: APPOINTMENT_PROJECTION[req.user.role] })
       .sort({ start: req.user.role === 'patient' ? -1 : 1 }).limit(200).toArray();
-    res.json(rows);
+    res.json(await decryptVisitNotes(rows));
   });
 
 // GET /api/appointments/:id
@@ -55,7 +56,7 @@ router.get('/:id', validate('params', schemas.idParam), async (req, res) => {
     { projection: APPOINTMENT_PROJECTION[req.user.role] }
   );
   if (!appt) throw notFound('Appointment not found');
-  res.json(appt);
+  res.json(await decryptVisitNotes(appt));
 });
 
 // PATCH /api/appointments/:id/reschedule   (patient own, receptionist) - transaction
@@ -82,7 +83,7 @@ async function changeStatus(req, from, to, action, extra = {}) {
   );
   if (!r) throw notFound(`No appointment in status [${from.join(', ')}] found`);
   await audit({ userId: req.user._id, action, collection: 'appointments', documentId: r._id });
-  return r;
+  return decryptVisitNotes(r);
 }
 
 // PATCH /api/appointments/:id/check-in   (receptionist)
@@ -96,7 +97,8 @@ router.patch('/:id/no-show', authorize('receptionist', 'doctor'), validate('para
 // PATCH /api/appointments/:id/complete   (doctor own) - adds the visit notes
 router.patch('/:id/complete', authorize('doctor'), validate('params', schemas.idParam),
   validate('body', schemas.complete), async (req, res) => {
-    const visitNotes = { diagnosis: req.body.diagnosis, notes: req.body.notes || '' };
+    // The diagnosis is encrypted here, in the API, before it ever reaches MongoDB.
+    const visitNotes = { diagnosis: await encryptDiagnosis(req.body.diagnosis), notes: req.body.notes || '' };
     res.json(await changeStatus(req, ['checked-in'], 'completed', 'COMPLETE', { visitNotes }));
   });
 
