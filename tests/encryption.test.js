@@ -63,8 +63,8 @@ async function attempt(fn) {
     ...raw, _id: new ObjectId(), status: 'completed', start: new Date(raw.start.getTime() + 3600000),
     visitNotes: { diagnosis: 'Plaintext diagnosis', notes: '' },
   })));
-  console.log(`  direct insert with diagnosis as a string -> ${ins}`);
-  check('$jsonSchema validator rejects an unencrypted diagnosis (DocumentValidationFailure)', ins === 'DocumentValidationFailure');
+  console.log(`  direct insert with diagnosis as a string -> ${ins}${ins === '121' ? ' (DocumentValidationFailure)' : ''}`);
+  check('$jsonSchema validator rejects an unencrypted diagnosis (121 DocumentValidationFailure)', ins === 'DocumentValidationFailure' || ins === '121');
 
   header('Test 5 - keys: the API account and a stolen database cannot decrypt on their own');
   const app = new MongoClient(process.env.MONGODB_URI); await app.connect();

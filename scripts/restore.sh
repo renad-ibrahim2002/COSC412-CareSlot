@@ -13,6 +13,8 @@ while IFS='=' read -r k v; do [[ $k =~ ^[A-Z_]+$ ]] && export "$k=$v"; done < .e
 FILE="${1:?usage: restore.sh <archive.gz> [collection]}"
 COLL="${2:-}"
 DB="${DB_NAME:-careslot}"
+# Restores run as the clinic administrator (the backup user cannot write).
+RESTORE_URI="${RESTORE_URI:-${MONGODB_ADMIN_URI:?MONGODB_ADMIN_URI is not set in .env}}"
 
 echo "[restore] verifying checksum of $(basename "$FILE")"
 ( cd "$(dirname "$FILE")" && sha256sum -c "$(basename "$FILE").sha256" --quiet ) && echo "[restore] checksum OK"
