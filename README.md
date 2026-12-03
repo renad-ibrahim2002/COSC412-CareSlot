@@ -187,6 +187,8 @@ Start the API in one terminal (`npm start`), then run the tests in another termi
 | `npm run test:failover` | Primary step-down during live bookings (local replica set only) |
 | `npm run test:recovery` | Backup, simulated data loss, full restore (needs bash: Git Bash on Windows) |
 
+Last full run: all 8 test files passed (85 checks plus the backup-and-restore test) on MongoDB 8.0.38, Node.js 26 and macOS, using `bash scripts/mac-setup-and-test.sh`.
+
 `npm run test:all` runs them one after another (restart the API first if a test reports HTTP 429).
 
 ---
@@ -224,6 +226,7 @@ db/setup-encryption.js        master key, key vault and data key
 db/setup-users.js             least-privilege database roles and users
 db/seed.js                    collections, validators, indexes and mock data
 scripts/backup.sh, restore.sh backup and recovery
+scripts/mac-setup-and-test.sh one-command local setup and full test run (macOS / Linux)
 tests/                        test scripts used for the report screenshots
 ```
 
@@ -235,5 +238,6 @@ tests/                        test scripts used for the report screenshots
 | `Data key "careslot-diagnosis-key" not found` | Run `npm run setup:encryption` with the same `MONGODB_ADMIN_URI` as the API's database. |
 | `Transaction numbers are only allowed on a replica set member` | MongoDB is running as a single server. Start the replica set (step 3) or use Atlas. |
 | `Authentication failed` | The password in `MONGODB_URI` must match `APP_DB_PASSWORD` that was used in `setup:db-users`. |
+| `TooManyFilesOpen` or `read ECONNRESET` during the tests (macOS) | macOS allows only 256 open files per program. Run `ulimit -n 10240` before starting `mongod`; `scripts/mac-setup-and-test.sh` does this for you. |
 | HTTP 429 in the tests | Restart the API (`Ctrl+C`, then `npm start`) to reset the rate limiter. |
 | `mongod` / `mongodump` is not recognised (Windows) | Add the MongoDB `bin` folders to PATH and open a new terminal. |
